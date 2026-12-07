@@ -1,0 +1,29 @@
+{
+  "name": "igvf-catalog",
+  "version": "1.3.0.post1",
+  "description": "Query the IGVF Catalog genomics knowledge graph: genes, variants, proteins, diseases, eQTLs, GWAS, regulatory elements and LD, with guided analysis skills.",
+  "author": {
+    "name": "IGVF DACC"
+  },
+  "homepage": "https://github.com/IGVF-DACC/igvf-catalog-mcp",
+  "repository": "https://github.com/IGVF-DACC/igvf-catalog-mcp",
+  "license": "MIT",
+  "keywords": ["genomics", "igvf", "variants", "eqtl", "gwas", "mcp"],
+  "userConfig": {
+    "api_url": {
+      "type": "string",
+      "title": "IGVF Catalog API URL",
+      "description": "Catalog API the server queries. /api is appended if missing.",
+      "default": "https://api.catalogkg.igvf.org"
+    }
+  },
+  "mcpServers": {
+    "igvf-catalog": {
+      "command": "uvx",
+      "args": ["igvf-catalog-mcp==1.3.0.post1"],
+      "env": {
+        "IGVF_CATALOG_API_URL": "${user_config.api_url}"
+      }
+    }
+  }
+}
