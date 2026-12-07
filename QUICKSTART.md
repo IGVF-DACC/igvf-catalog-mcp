@@ -12,7 +12,9 @@ cd igvf-catalog-mcp
 pip install -e ".[dev]"
 ```
 
-To run the published package instead, use `uvx igvf-catalog-mcp` or `pip install igvf-catalog-mcp`.
+To run the published package instead, use `uvx igvf-catalog-mcp` or `pip install igvf-catalog-mcp`. In Claude Code, `/plugin install igvf-catalog --marketplace IGVF-DACC/igvf-catalog-mcp` installs the server and the skills (needs uv; see the README).
+
+To try the plugin from this checkout, run `claude --plugin-dir .` and check it with `claude plugin validate . --strict`. The plugin runs the PyPI release named in `.claude-plugin/plugin.json`, not your local code.
 
 ## Running the Server
 

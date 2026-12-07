@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "igvf-dacc",
+  "description": "Claude Code plugins from the IGVF Data and Coordination Center",
+  "owner": {
+    "name": "IGVF DACC"
+  },
+  "plugins": [
+    {
+      "name": "igvf-catalog",
+      "description": "IGVF Catalog MCP server and genomics analysis skills",
+      "source": "./",
+      "category": "science",
+      "homepage": "https://github.com/IGVF-DACC/igvf-catalog-mcp"
+    }
+  ]
+}

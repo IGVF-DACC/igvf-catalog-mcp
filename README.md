@@ -12,6 +12,27 @@ An MCP (Model Context Protocol) server providing LLM-friendly access to the IGVF
 
 ## Installation
 
+### Claude Code plugin (recommended for Claude Code)
+
+The `igvf-catalog` plugin installs the MCP server and the [skills](#skills) in one step. It needs [uv](https://docs.astral.sh/uv/getting-started/installation/) on your `PATH`, because Claude Code starts the server with `uvx`, which downloads it and its dependencies from PyPI into uv's cache the first time.
+
+```
+/plugin install igvf-catalog --marketplace IGVF-DACC/igvf-catalog-mcp
+```
+
+On Claude Code before 2.1.275, add the marketplace first:
+
+```
+/plugin marketplace add IGVF-DACC/igvf-catalog-mcp
+/plugin install igvf-catalog@igvf-dacc
+```
+
+The plugin has one setting, `api_url` (default `https://api.catalogkg.igvf.org`), which you can change in `/plugin` or with `claude plugin configure igvf-catalog`. Each plugin version runs the server version of the same number (`uvx igvf-catalog-mcp==<version>`). Third-party marketplaces don't update automatically unless you turn it on in `/plugin`; run `/plugin marketplace update igvf-dacc` to get a new version.
+
+Use either the plugin or a manually registered server, not both: Claude Code loads both, so every tool and skill appears twice. Remove a manual setup with `claude mcp remove igvf-catalog` and delete any skills copied into `~/.claude/skills/`. In permission rules, the plugin's tools are named `mcp__plugin_igvf-catalog_igvf-catalog__<tool>`; with a manually registered server named `igvf-catalog` they are `mcp__igvf-catalog__<tool>`.
+
+### Manual setup (any MCP client)
+
 The server is published on PyPI as [`igvf-catalog-mcp`](https://pypi.org/project/igvf-catalog-mcp/). Run it without installing anything using [uv](https://docs.astral.sh/uv/):
 
 ```bash
@@ -133,7 +154,7 @@ The server also offers four MCP resources that clients can read for background:
 
 Skills are pre-packaged Claude Code workflows that combine multiple tools into guided analyses. Invoke them directly with `/skill-name` in a Claude Code session (e.g., `/igvf-catalog-variant-report rs429358`). The agent can independently invoke the skills when they are relevant.
 
-To enable skills, copy the desired skill directories from `skills/` into `~/.claude/skills/` (or wherever you store your Claude Code skills).
+The [plugin](#claude-code-plugin-recommended-for-claude-code) includes the skills. Its commands are also available with the plugin prefix, e.g. `/igvf-catalog:igvf-catalog-variant-report`. Without the plugin, copy the desired skill directories from `skills/` into `~/.claude/skills/` (or wherever you store your Claude Code skills). The skills name tools by their MCP names (`igvf_catalog_get_entity`, …), which are the same however the server is installed.
 
 ### `/igvf-catalog-variant-report`
 Interpret a genetic variant's biological significance — disease associations, eQTLs, pharmacogenomics, coding impact, and linkage disequilibrium. Produces a structured summary of what a variant does and which conditions it's linked to.
@@ -179,6 +200,8 @@ API calls go through [`igvf-catalog-async-client`](https://github.com/IGVF-DACC/
 The release segment `X.Y.Z` of the MCP server's version always equals the IGVF Catalog version it targets, and the server pins an exact `igvf-catalog-async-client` version of the same catalog release. When the catalog is released, the release job pins `igvf-catalog-async-client==X.Y.Z`, sets the same version in `src/igvf_catalog_mcp/__init__.py`, and publishes to PyPI.
 
 Fixes to the MCP server between catalog releases are published by hand as `X.Y.Z.postN` (for example `1.3.0.post1`): set the version in `src/igvf_catalog_mcp/__init__.py`, then either publish a GitHub release or run the "Publish to PyPI" workflow with `workflow_dispatch`.
+
+The Claude Code plugin has the same version: `.claude-plugin/plugin.json` sets `version` and runs `uvx igvf-catalog-mcp==<version>`, and `tests/test_plugin.py` fails if either differs from `__version__`. Change all three together, and publish to PyPI as soon as the change reaches `main`: plugin users get the plugin from `main` and the server from PyPI, so the plugin's server can't start until that version is published.
 
 The pin may also be a client post-release `X.Y.Z.postN`, which repackages the same API (for example `igvf-catalog-async-client==1.3.0.post1`, the first client that ships the OpenAPI spec the server reads). The MCP server's `.postN` numbers are independent of the client's: MCP `1.3.0.post2` may pin client `1.3.0.post1`. Change the pin by hand; `==X.Y.Z` doesn't match `X.Y.Z.postN`.
 
